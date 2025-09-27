@@ -1,0 +1,188 @@
+html, body { height: 100%; }
+body { margin: 0; }
+
+.stage {
+  position: relative;
+  width: 100%;
+  height: calc(100vh - 112px); /* navbar + footer aprox */
+  background: #111;
+  overflow: hidden;
+}
+
+/* Overlay PointerLock */
+.blocker {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,.55);
+  display: grid;
+  place-items: center;
+  z-index: 10;
+}
+.instructions {
+  text-align: center;
+  color: #fff;
+  cursor: pointer;
+  user-select: none;
+}
+
+canvas { display: block; }
+
+/* Utilidad */
+.d-none { display: none !important; }
+
+/* === Nav radios (Uiverse) adaptado para navbar oscuro === */
+.radio-inputs {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  border-radius: 1rem;
+  background: linear-gradient(145deg, #1e1e1e, #111); /* antes #e6e6e6,#fff */
+  box-sizing: border-box;
+  box-shadow:
+    5px 5px 15px rgba(0, 0, 0, 0.25),
+    -5px -5px 15px rgba(255, 255, 255, 0.03);
+  padding: 0.5rem;
+  width: 100%;
+  max-width: 620px;            /* más ancho para 4 opciones */
+  font-size: 14px;
+  gap: 0.5rem;
+}
+
+.radio-inputs .radio { flex: 1 1 auto; text-align: center; position: relative; }
+.radio-inputs .radio input { display: none; }
+
+.radio-inputs .radio .name {
+  display: flex;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.7rem;
+  border: none;
+  padding: 0.6rem .9rem;
+  color: #e5e7eb;               /* texto claro */
+  font-weight: 500;
+  font-family: inherit;
+  background: linear-gradient(145deg, #1a1a1a, #0f0f0f);
+  box-shadow:
+    3px 3px 6px rgba(0, 0, 0, 0.4),
+    -3px -3px 6px rgba(255, 255, 255, 0.02);
+  transition: all 0.2s ease;
+  overflow: hidden;
+}
+
+.radio-inputs .radio input:checked + .name {
+  background: linear-gradient(145deg, #3b82f6, #2563eb);
+  color: white;
+  font-weight: 600;
+  text-shadow: 0 1px 2px rgba(0,0,0,.3);
+  box-shadow:
+    inset 2px 2px 5px rgba(0,0,0,.35),
+    inset -2px -2px 5px rgba(255,255,255,.06),
+    3px 3px 8px rgba(59,130,246,.35);
+  transform: translateY(2px);
+}
+
+.radio-inputs .radio:hover .name {
+  background: linear-gradient(145deg, #1d1d1d, #121212);
+  transform: translateY(-1px);
+  box-shadow:
+    4px 4px 8px rgba(0,0,0,.35),
+    -4px -4px 8px rgba(255,255,255,.03);
+}
+.radio-inputs .radio:hover input:checked + .name { transform: translateY(1px); }
+
+/* Partículas/efectos tal cual del snippet (colores ajustados sutilmente) */
+.radio-inputs .radio .name::before,
+.radio-inputs .radio .name::after {
+  content: "";
+  position: absolute;
+  width: 6px; height: 6px; border-radius: 50%;
+  opacity: 0; pointer-events: none;
+}
+.radio-inputs .radio input:checked + .name::before,
+.radio-inputs .radio input:checked + .name::after { animation: particles 0.8s ease-out forwards; }
+.radio-inputs .radio .name::before {
+  background: #60a5fa; box-shadow: 0 0 6px #60a5fa;
+  top: -10px; left: 50%; transform: translateX(-50%);
+}
+.radio-inputs .radio .name::after {
+  background: #93c5fd; box-shadow: 0 0 8px #93c5fd;
+  bottom: -10px; left: 50%; transform: translateX(-50%);
+}
+
+/* Sparkle BG */
+.radio-inputs .radio .name::after {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: radial-gradient(circle at var(--x,50%) var(--y,50%),
+    rgba(59,130,246,.25) 0%, transparent 50%);
+  opacity: 0; transition: opacity .3s;
+}
+.radio-inputs .radio input:checked + .name::after {
+  opacity: 1; animation: sparkle-bg 1s ease-out forwards;
+}
+
+/* Multiples partículas */
+.radio-inputs .radio input:checked + .name { overflow: visible; }
+.radio-inputs .radio input:checked + .name::before {
+  box-shadow: 0 0 6px #60a5fa, 10px -10px 0 #60a5fa, -10px -10px 0 #60a5fa;
+  animation: multi-particles-top .8s ease-out forwards;
+}
+.radio-inputs .radio input:checked + .name::after {
+  box-shadow: 0 0 8px #93c5fd, 10px 10px 0 #93c5fd, -10px 10px 0 #93c5fd;
+  animation: multi-particles-bottom .8s ease-out forwards;
+}
+
+/* Ripple + glowing border (igual que snippet original) */
+.radio-inputs .radio input:checked + .name { position: relative; }
+.radio-inputs .radio input:checked + .name::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  background: radial-gradient(circle at var(--x,50%) var(--y,50%),
+    rgba(255,255,255,.35) 0%, transparent 50%);
+  animation: ripple .8s ease-out;
+}
+.radio-inputs .radio input:checked + .name::after {
+  content: ""; position: absolute; inset: -2px; border-radius: inherit;
+  background: linear-gradient(45deg, rgba(59,130,246,.45), rgba(37,99,235,.45));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: border-glow 1.5s ease-in-out infinite alternate;
+}
+
+/* Keyframes del snippet (sin cambios sustanciales) */
+@keyframes select { 0%{transform:scale(.95) translateY(2px)} 50%{transform:scale(1.05) translateY(-1px)} 100%{transform:scale(1) translateY(2px)} }
+@keyframes multi-particles-top { 0%{opacity:1;transform:translateX(-50%) translateY(0) scale(1)} 40%{opacity:.8} 100%{opacity:0;transform:translateX(-50%) translateY(-20px) scale(0);box-shadow:0 0 6px transparent,20px -20px 0 transparent,-20px -20px 0 transparent} }
+@keyframes multi-particles-bottom { 0%{opacity:1;transform:translateX(-50%) translateY(0) scale(1)} 40%{opacity:.8} 100%{opacity:0;transform:translateX(-50%) translateY(20px) scale(0);box-shadow:0 0 8px transparent,20px 20px 0 transparent,-20px 20px 0 transparent} }
+@keyframes sparkle-bg { 0%{opacity:0;transform:scale(.2)} 50%{opacity:1} 100%{opacity:0;transform:scale(2)} }
+@keyframes ripple { 0%{opacity:1;transform:scale(.2)} 50%{opacity:.5} 100%{opacity:0;transform:scale(2.5)} }
+@keyframes border-glow { 0%{opacity:.5} 100%{opacity:1} }
+
+/* === Navbar general === */
+.custom-navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #1e293b; /* azul oscuro elegante */
+  color: white;
+  padding: 0.7rem 1rem;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.3);
+  font-family: "Segoe UI", sans-serif;
+}
+
+.nav-title {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #38bdf8; /* azul brillante */
+}
+
+.nav-subtitle {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #cbd5e1;
+}
+
+/* Centrar radios dentro del navbar */
+.radio-inputs {
+  margin: 0 auto;
+}
+
+/* Reutilizamos el CSS de radios que me diste */
